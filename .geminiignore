@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+*.sarif
+*.tgz
+benchmark-corpus/
+fixtures/real-repos/

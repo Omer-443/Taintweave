@@ -1,0 +1,41 @@
+{
+    "name": "llm-flow-guard",
+    "version": "0.1.0",
+    "description": "Pure Node/TS static taint analyzer for LLM outputs and tool arguments with 1-hop cross-file tracking and coverage reporting",
+    "type": "module",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        }
+    },
+    "bin": {
+        "llm-flow-guard": "./dist/cli.js"
+    },
+    "files": [
+        "dist",
+        "README.md"
+    ],
+    "scripts": {
+        "build": "tsc -p tsconfig.json && node -e \"const fs=require('fs'); fs.chmodSync('dist/cli.js', 0o755); fs.cpSync('src/web/public', 'dist/web/public', { recursive: true });\"",
+        "typecheck": "tsc --noEmit",
+        "test": "node --test dist/test/*.test.js",
+        "scan": "node dist/cli.js scan",
+        "web": "node dist/server.js",
+        "start": "node dist/server.js"
+    },
+    "dependencies": {
+        "@babel/parser": "^7.26.0",
+        "@babel/traverse": "^7.26.0"
+    },
+    "devDependencies": {
+        "@types/babel__traverse": "^7.20.6",
+        "@types/node": "^22.0.0",
+        "typescript": "^5.7.0"
+    },
+    "engines": {
+        "node": ">=20.0.0"
+    }
+}

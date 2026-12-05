@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>llm-flow-guard — Static Taint Analyzer for LLM Outputs</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🛡️ llm-flow-guard</span>
+      <span class="subtitle">Static Taint Analyzer for LLM &amp; MCP Flows</span>
+    </div>
+    <div class="status-pill" id="backendStatus">Checking backend…</div>
+  </header>
+
+  <main class="container">
+    <section class="panel input-panel">
+      <div class="panel-header">
+        <div class="tabs">
+          <button class="tab active" data-mode="snippet">Paste Snippet</button>
+          <button class="tab" data-mode="upload">Upload Files (max 10 / 250 KB)</button>
+          <button class="tab" data-mode="github">GitHub Repo</button>
+        </div>
+        <div class="controls">
+          <label class="control-label">
+            Sample:
+            <select id="sampleSelect">
+              <option value="llm-to-exec">llm-to-exec (OpenAI → exec)</option>
+              <option value="llm-to-sql">llm-to-sql (Anthropic → SQL)</option>
+              <option value="llm-to-html">llm-to-html (streamText → innerHTML)</option>
+              <option value="zod-trap">Zod non-sanitizer trap</option>
+              <option value="clean-safe">Clean safe code (allowlist + parameterized)</option>
+            </select>
+          </label>
+          <label class="control-label">
+            --min-confidence:
+            <select id="minConfidence">
+              <option value="low" selected>low</option>
+              <option value="high">high</option>
+            </select>
+          </label>
+          <button id="runScanBtn" class="btn primary">Run Scan</button>
+        </div>
+      </div>
+
+      <div id="snippetMode" class="mode-pane">
+        <div class="filename-row">
+          <label for="filenameInput">Filename:</label>
+          <input id="filenameInput" type="text" value="snippet.ts" spellcheck="false" />
+        </div>
+        <textarea id="codeInput" spellcheck="false" placeholder="Paste JS/TS/JSX/TSX code here..."></textarea>
+      </div>
+
+      <div id="uploadMode" class="mode-pane hidden">
+        <div class="upload-box">
+          <input id="fileInput" type="file" multiple accept=".js,.ts,.jsx,.tsx,.mjs,.cjs,.py" />
+          <p class="hint">Select up to 10 <code>.js</code>, <code>.ts</code>, <code>.jsx</code>, or <code>.tsx</code> files (max 250 KB total).</p>
+          <ul id="fileList" class="file-list"></ul>
+        </div>
+      </div>
+
+      <div id="githubMode" class="mode-pane hidden">
+        <div class="upload-box">
+          <div class="filename-row">
+            <label for="githubUrlInput">GitHub URL:</label>
+            <input id="githubUrlInput" type="url" placeholder="https://github.com/owner/repo" spellcheck="false" style="flex:1; max-width:520px;" />
+          </div>
+          <p class="hint">Scans public GitHub repositories (up to 150 <code>.js</code>, <code>.ts</code>, <code>.jsx</code>, <code>.tsx</code> files / 2 MB source). Temporary files are deleted immediately after scanning.</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="diagnosticBanner" class="banner hidden"></div>
+
+    <section class="panel results-panel">
+      <div class="panel-header">
+        <h2>Scan Results</h2>
+        <div class="export-actions">
+          <button id="copyJsonBtn" class="btn secondary" disabled>Copy JSON</button>
+          <button id="downloadJsonBtn" class="btn secondary" disabled>Download JSON</button>
+          <button id="copySarifBtn" class="btn secondary" disabled>Copy SARIF</button>
+          <button id="downloadSarifBtn" class="btn secondary" disabled>Download SARIF</button>
+        </div>
+      </div>
+
+      <div class="summary-strip" id="summaryStrip">
+        <div class="stat"><span class="stat-label">filesScanned</span><span class="stat-value" id="statFiles">0</span></div>
+        <div class="stat"><span class="stat-label">sourcesFound</span><span class="stat-value" id="statSources">0</span></div>
+        <div class="stat"><span class="stat-label">flowsTraced</span><span class="stat-value" id="statFlows">0</span></div>
+        <div class="stat"><span class="stat-label">crossFileResolved</span><span class="stat-value" id="statCrossFile">0</span></div>
+        <div class="stat"><span class="stat-label">unresolvedImports</span><span class="stat-value" id="statUnresolvedImports">0</span></div>
+        <div class="stat"><span class="stat-label">unresolvedDispatches</span><span class="stat-value" id="statUnresolvedDispatches">0</span></div>
+      </div>
+
+      <div id="findingsContainer" class="findings-list">
+        <p class="empty-state">Click <strong>Run Scan</strong> to analyze your code.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
